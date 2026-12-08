@@ -253,7 +253,7 @@ type SidebarView = 'all-agreements' | 'drafts' | 'in-progress' | 'completed' | '
 type TemplatesSidebarView = 'my-templates' | 'shared-with-me' | 'favorites' | 'all-templates' | 'clauses' | 'document-templates' | 'workspace-templates' | 'workflow-templates' | 'my-web-forms' | 'shared-web-forms' | 'all-web-forms' | 'template-gallery' | 'elastic-templates';
 type InsightsSidebarView = 'overview' | 'dashboards' | 'reports' | 'my-dashboard' | 'admin-dashboard' | 'agreements-dashboard' | 'obligations-dashboard' | 'renewals-dashboard' | 'requests-dashboard' | 'ai-usage-dashboard' | 'procurement-hub' | 'custom-obligations' | 'custom-dashboard';
 
-/* ═════════════���══════════��══════════════
+/* ═════════════��������══════════��══════════════
    Agreements Data
    ═══════════════════════════════════════ */
 
@@ -522,47 +522,71 @@ const ORGANIZATIONS_DATA: Organization[] = [
   { id: 'org1', name: 'Acme Corporation', role: 'Customer', side: 'External', location: 'San Francisco, US', activeAgreements: 12, totalAgreements: 48 },
   { id: 'org2', name: 'Northwind Traders', role: 'Vendor', side: 'External', location: 'Seattle, US', activeAgreements: 7, totalAgreements: 31 },
   { id: 'org3', name: 'Northwind Trading Co.', role: 'Vendor', side: 'External', location: 'Seattle, US', activeAgreements: 2, totalAgreements: 6 },
-  { id: 'org4', name: 'Protolab', role: 'Company', side: 'Internal', location: 'San Francisco, US', activeAgreements: 41, totalAgreements: 212 },
+  { id: 'org4', name: 'Fontara', role: 'Company', side: 'Internal', location: 'San Francisco, US', activeAgreements: 82, totalAgreements: 92 },
+  { id: 'org15', name: 'Fontara Retail', role: 'Subsidiary', side: 'Internal', location: 'San Francisco, US', activeAgreements: 2, totalAgreements: 3 },
   { id: 'org5', name: 'Contoso Ltd.', role: 'Partner', side: 'External', location: 'London, UK', activeAgreements: 5, totalAgreements: 19 },
   { id: 'org6', name: 'Fabrikam Industries', role: 'Customer', side: 'External', location: 'Chicago, US', activeAgreements: 9, totalAgreements: 27 },
   { id: 'org7', name: 'Globex Logistics', role: 'Vendor', side: 'External', location: 'Rotterdam, NL', activeAgreements: 3, totalAgreements: 14 },
   { id: 'org8', name: 'Initech Systems', role: 'Partner', side: 'External', location: 'Austin, US', activeAgreements: 4, totalAgreements: 11 },
-  { id: 'org9', name: 'Protolab EMEA GmbH', role: 'Subsidiary', side: 'Internal', location: 'Munich, DE', activeAgreements: 14, totalAgreements: 58 },
+  { id: 'org9', name: 'Fontara – EMEA', role: 'Subsidiary', side: 'Internal', location: 'Munich, DE', activeAgreements: 71, totalAgreements: 83 },
   { id: 'org10', name: 'Umbrella Health', role: 'Customer', side: 'External', location: 'Boston, US', activeAgreements: 6, totalAgreements: 22 },
   { id: 'org11', name: 'Stark Capital Partners', role: 'Investor', side: 'External', location: 'New York, US', activeAgreements: 1, totalAgreements: 4 },
   { id: 'org12', name: 'Wayne Facilities Group', role: 'Vendor', side: 'External', location: 'Toronto, CA', activeAgreements: 8, totalAgreements: 35 },
   { id: 'org13', name: 'Hooli Cloud', role: 'Vendor', side: 'External', location: 'Palo Alto, US', activeAgreements: 11, totalAgreements: 40 },
   { id: 'org14', name: 'Soylent Foods', role: 'Customer', side: 'External', location: 'Denver, US', activeAgreements: 0, totalAgreements: 3 },
+  { id: 'org16', name: 'Müller & Partner GmbH', role: 'Vendor', side: 'External', location: 'Munich, DE', activeAgreements: 1, totalAgreements: 2 },
+  { id: 'org17', name: 'Innovatech AG', role: 'Partner', side: 'External', location: 'Zurich, CH', activeAgreements: 1, totalAgreements: 2 },
+  { id: 'org18', name: 'EuroSoft GmbH', role: 'Vendor', side: 'External', location: 'Berlin, DE', activeAgreements: 1, totalAgreements: 1 },
+  { id: 'org19', name: 'Office Depot, Inc.', role: 'Vendor', side: 'External', location: 'Boca Raton, US', activeAgreements: 3, totalAgreements: 5 },
 ];
+
+/** Lifecycle counts per organization: [expiring, renewing, taking effect]. Organizations not listed have none. */
+const ORGANIZATION_LIFECYCLE: Record<string, [number, number, number]> = {
+  'Fontara': [3, 0, 7],
+  'Fontara – EMEA': [4, 0, 8],
+  'Fontara Retail': [0, 0, 1],
+  'Acme Corporation': [2, 0, 0],
+  'Office Depot, Inc.': [0, 1, 0],
+  'Müller & Partner GmbH': [1, 0, 0],
+  'Innovatech AG': [1, 0, 0],
+};
+const getOrganizationLifecycle = (name: string) => {
+  const [expiring, renewing, takingEffect] = ORGANIZATION_LIFECYCLE[name] ?? [0, 0, 0];
+  return { expiring, renewing, takingEffect };
+};
 
 const PEOPLE_DATA: Person[] = [
   { id: 'p1', name: 'Priya Raman', email: 'priya.raman@acme.example', organization: 'Acme Corporation', title: 'VP, Procurement', side: 'External', activeAgreements: 6 },
   { id: 'p2', name: 'Priya Ramaswamy', email: 'p.ramaswamy@acme.example', organization: 'Acme Corporation', title: 'Procurement Lead', side: 'External', activeAgreements: 2 },
   { id: 'p3', name: 'Daniel Okafor', email: 'daniel.okafor@northwind.example', organization: 'Northwind Traders', title: 'Account Director', side: 'External', activeAgreements: 4 },
-  { id: 'p4', name: 'Akshat Mishra', email: 'akshat.mishra@protolab.example', organization: 'Protolab', title: 'Product Designer', side: 'Internal', activeAgreements: 18 },
-  { id: 'p5', name: 'Marta Lindqvist', email: 'marta.lindqvist@protolab.example', organization: 'Protolab EMEA GmbH', title: 'Legal Counsel', side: 'Internal', activeAgreements: 11 },
+  { id: 'p4', name: 'Akshat Mishra', email: 'akshat.mishra@fontara.com', organization: 'Fontara', title: 'Product Designer', side: 'Internal', activeAgreements: 18 },
+  { id: 'p5', name: 'Marta Lindqvist', email: 'marta.lindqvist@fontara.com', organization: 'Fontara – EMEA', title: 'Legal Counsel', side: 'Internal', activeAgreements: 11 },
   { id: 'p6', name: 'Chen Wei', email: 'chen.wei@contoso.example', organization: 'Contoso Ltd.', title: 'Partnerships Manager', side: 'External', activeAgreements: 3 },
   { id: 'p7', name: 'Hannah Becker', email: 'hannah.becker@fabrikam.example', organization: 'Fabrikam Industries', title: 'Chief Operating Officer', side: 'External', activeAgreements: 5 },
   { id: 'p8', name: 'Samuel Adeyemi', email: 'samuel.adeyemi@globex.example', organization: 'Globex Logistics', title: 'Contracts Administrator', side: 'External', activeAgreements: 2 },
   { id: 'p9', name: 'Lucia Fernandez', email: 'lucia.fernandez@initech.example', organization: 'Initech Systems', title: 'Head of Alliances', side: 'External', activeAgreements: 3 },
-  { id: 'p10', name: 'Tomas Novak', email: 'tomas.novak@protolab.example', organization: 'Protolab EMEA GmbH', title: 'Sales Operations', side: 'Internal', activeAgreements: 9 },
+  { id: 'p10', name: 'Tomas Novak', email: 'tomas.novak@fontara.com', organization: 'Fontara – EMEA', title: 'Sales Operations', side: 'Internal', activeAgreements: 9 },
   { id: 'p11', name: 'Grace Whitfield', email: 'grace.whitfield@umbrella.example', organization: 'Umbrella Health', title: 'Compliance Officer', side: 'External', activeAgreements: 4 },
   { id: 'p12', name: 'Omar Haddad', email: 'omar.haddad@hooli.example', organization: 'Hooli Cloud', title: 'Enterprise Account Manager', side: 'External', activeAgreements: 7 },
   { id: 'p13', name: 'Ines Duarte', email: 'ines.duarte@wayne.example', organization: 'Wayne Facilities Group', title: 'Facilities Director', side: 'External', activeAgreements: 5 },
   { id: 'p14', name: 'Rhea Kapoor', email: 'rhea.kapoor@stark.example', organization: 'Stark Capital Partners', title: 'Investment Associate', side: 'External', activeAgreements: 1 },
-  { id: 'p15', name: 'Jonas Albrecht', email: 'jonas.albrecht@protolab.example', organization: 'Protolab', title: 'Finance Manager', side: 'Internal', activeAgreements: 13 },
+  { id: 'p15', name: 'Jonas Albrecht', email: 'jonas.albrecht@fontara.com', organization: 'Fontara', title: 'Finance Manager', side: 'Internal', activeAgreements: 13 },
   { id: 'p16', name: 'Keiko Tanaka', email: 'keiko.tanaka@soylent.example', organization: 'Soylent Foods', title: 'Purchasing Manager', side: 'External', activeAgreements: 0 },
 ];
 
 const initialsOf = (name: string) => name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
 
-const organizationColumns: DataTableColumn<Organization>[] = [
-  { key: 'name', header: 'Organization', sortable: true, width: '28%', cell: (row) => <Text size="sm" weight="semibold">{row.name}</Text> },
+const getOrganizationColumns = (onOpen: (organization: Organization) => void): DataTableColumn<Organization>[] => [
+  {
+    key: 'name', header: 'Organization', sortable: true, width: '28%',
+    cell: (row) => <Button kind="tertiary" size="small" onClick={() => onOpen(row)} aria-label={`Open ${row.name}`}>{row.name}</Button>,
+  },
+  { key: 'type', header: 'Type', cell: (row) => <Badge kind={row.side === 'Internal' ? 'emphasis' : 'subtle'}>{row.side === 'Internal' ? 'Internal organization' : 'Organization'}</Badge> },
   { key: 'role', header: 'Role', sortable: true, cell: (row) => <Text size="sm">{row.role}</Text> },
-  { key: 'side', header: 'Party side', sortable: true, cell: (row) => <Badge kind={row.side === 'Internal' ? 'emphasis' : 'subtle'}>{row.side}</Badge> },
-  { key: 'location', header: 'Location', sortable: true, cell: (row) => <Text size="sm" color="secondary">{row.location}</Text> },
-  { key: 'activeAgreements', header: 'Active agreements', sortable: true, cell: (row) => <Text size="sm">{row.activeAgreements}</Text> },
-  { key: 'totalAgreements', header: 'Total agreements', sortable: true, cell: (row) => <Text size="sm">{row.totalAgreements}</Text> },
+  { key: 'activeAgreements', header: 'Active', sortable: true, cell: (row) => <Text size="sm">{row.activeAgreements}</Text> },
+  { key: 'expiring', header: 'Expiring', cell: (row) => <Text size="sm">{getOrganizationLifecycle(row.name).expiring}</Text> },
+  { key: 'renewing', header: 'Renewing', cell: (row) => <Text size="sm">{getOrganizationLifecycle(row.name).renewing}</Text> },
+  { key: 'takingEffect', header: 'Taking effect', cell: (row) => <Text size="sm">{getOrganizationLifecycle(row.name).takingEffect}</Text> },
 ];
 
 const personColumns: DataTableColumn<Person>[] = [
@@ -891,12 +915,300 @@ function PartyFilterMenu({ label, value, options, onChange }: { label: string; v
   );
 }
 
-function PartiesPage(props: { view: PartiesView; onAskIris: () => void }) {
+interface PartiesPageProps {
+  view: PartiesView;
+  onAskIris: () => void;
+  initialOrganizationId?: string | null;
+  onOpenEmployee?: (employee: EmployeeFile, organization: Organization) => void;
+}
+
+function PartiesPage(props: PartiesPageProps) {
   return <ToastProvider><PartiesPageContent {...props} /></ToastProvider>;
 }
 
-function PartiesPageContent({ view, onAskIris }: { view: PartiesView; onAskIris: () => void }) {
+type EmployeeStatusFilter = 'All statuses' | EmployeeStatus;
+
+type OrganizationTab = 'overview' | 'agreements' | 'obligations' | 'people' | 'details';
+type OrganizationAgreementStatus = 'Active' | 'Expiring' | 'Renewing' | 'Taking effect';
+interface OrganizationAgreement { id: string; name: string; type: string; status: OrganizationAgreementStatus; date: string; counterparty: string }
+
+const INTERNAL_AGREEMENT_TYPES = ['Offer Letter', 'Employment Contract', 'CIIAA', 'NDA', 'I-9', 'Background Check', 'Handbook', 'Separation Agreement', 'Relocation Agreement'];
+const EXTERNAL_AGREEMENT_TYPES = ['Master Services Agreement', 'Statement of Work', 'NDA', 'Order Form', 'Data Processing Addendum'];
+const ORG_STATUS_DATES: Record<OrganizationAgreementStatus, string[]> = {
+  Active: ['Jan 14, 2027', 'Mar 02, 2027', 'Jun 30, 2027', 'Aug 18, 2027', 'Nov 05, 2027', 'Dec 21, 2027'],
+  Expiring: ['Nov 12, 2026', 'Nov 30, 2026', 'Dec 15, 2026', 'Dec 31, 2026'],
+  Renewing: ['Dec 01, 2026', 'Jan 10, 2027'],
+  'Taking effect': ['Nov 02, 2026', 'Nov 09, 2026', 'Nov 16, 2026', 'Nov 23, 2026', 'Dec 01, 2026', 'Dec 07, 2026', 'Dec 14, 2026', 'Dec 21, 2026'],
+};
+
+function getOrganizationCounts(organization: Organization): Record<OrganizationAgreementStatus, number> {
+  const lifecycle = getOrganizationLifecycle(organization.name);
+  return { Active: organization.activeAgreements, Expiring: lifecycle.expiring, Renewing: lifecycle.renewing, 'Taking effect': lifecycle.takingEffect };
+}
+
+function getOrganizationAgreements(organization: Organization): OrganizationAgreement[] {
+  const counts = getOrganizationCounts(organization);
+  const types = organization.side === 'Internal' ? INTERNAL_AGREEMENT_TYPES : EXTERNAL_AGREEMENT_TYPES;
+  const contacts = PEOPLE_DATA.filter(person => person.organization === organization.name);
+  const rows: OrganizationAgreement[] = [];
+  (Object.keys(counts) as OrganizationAgreementStatus[]).forEach(status => {
+    const shown = Math.min(counts[status], ORG_STATUS_DATES[status].length);
+    for (let i = 0; i < shown; i += 1) {
+      const type = types[(i + status.length) % types.length];
+      rows.push({
+        id: `${organization.id}-${status}-${i}`,
+        name: organization.side === 'Internal' ? `${type} – ${EMPLOYEE_FILES_DATA[(i + status.length) % EMPLOYEE_FILES_DATA.length].name}` : `${type} – ${organization.name}`,
+        type, status, date: ORG_STATUS_DATES[status][i],
+        counterparty: organization.side === 'Internal' ? EMPLOYEE_FILES_DATA[(i + status.length) % EMPLOYEE_FILES_DATA.length].name : (contacts[0]?.name ?? organization.name),
+      });
+    }
+  });
+  return rows;
+}
+
+const ORG_STATUS_KIND: Record<OrganizationAgreementStatus, 'success' | 'subtle' | 'emphasis' | 'warning'> = {
+  Active: 'success', Expiring: 'warning', Renewing: 'emphasis', 'Taking effect': 'subtle',
+};
+
+function OrganizationDetailView({ organization, onBack, onOpenEmployee }: { organization: Organization; onBack: () => void; onOpenEmployee: (employee: EmployeeFile) => void }) {
+  const [tab, setTab] = useState<OrganizationTab>('overview');
+  const [statusFilter, setStatusFilter] = useState<OrganizationAgreementStatus | null>(null);
+  const counts = getOrganizationCounts(organization);
+  const agreements = useMemo(() => getOrganizationAgreements(organization), [organization]);
+  const entityIds = getOrganizationEntityIds(organization.name);
+  const employees = EMPLOYEE_FILES_DATA.filter(employee => entityIds.includes(employee.entityId));
+  const contacts = PEOPLE_DATA.filter(person => person.organization === organization.name);
+  const peopleCount = entityIds.length > 0 ? employees.length : contacts.length;
+
+  const pageHeader = (
+    <Stack gap="small" style={{ width: '100%' }}>
+      <nav aria-label="Breadcrumb">
+        <Inline gap="small" align="center">
+          <Button kind="tertiary" size="small" onClick={onBack}>Organizations</Button>
+          <Icon name="chevron-right" size={16} />
+          <Text size="sm" weight="medium">{organization.name}</Text>
+        </Inline>
+      </nav>
+      <Inline gap="small" align="center" style={{ flexWrap: 'wrap' }}>
+        <PageHeader title={organization.name} />
+        <Badge kind={organization.side === 'Internal' ? 'emphasis' : 'subtle'}>{organization.side === 'Internal' ? 'Internal organization' : 'Organization'}</Badge>
+      </Inline>
+      <Text size="sm" color="secondary">{organization.role} · {organization.location} · {organization.activeAgreements} active agreements</Text>
+      <Tabs
+        value={tab}
+        onChange={id => setTab(id as OrganizationTab)}
+        tabs={[
+          { id: 'overview', label: 'Overview' },
+          { id: 'agreements', label: `Agreements (${organization.activeAgreements})` },
+          { id: 'obligations', label: 'Obligations' },
+          { id: 'people', label: `People (${peopleCount})` },
+          { id: 'details', label: 'Details' },
+        ]}
+      />
+    </Stack>
+  );
+
+  if (tab === 'people' && entityIds.length > 0) {
+    return <OrganizationEmployeesView organization={organization} pageHeader={pageHeader} onBack={onBack} onOpenEmployee={onOpenEmployee} />;
+  }
+
+  const statuses: OrganizationAgreementStatus[] = ['Active', 'Expiring', 'Renewing', 'Taking effect'];
+  const statusCards = (interactive: boolean) => (
+    <Grid columns={4} gap="medium">
+      {statuses.map(status => {
+        const selected = statusFilter === status;
+        return (
+          <Card key={status} radius="medium" variant={selected ? 'secondary' : undefined}>
+            <Card.Body>
+              <Stack gap="small">
+                <Text size="sm" color="secondary">{status}</Text>
+                <Text size="xl" weight="semibold">{counts[status]}</Text>
+                {interactive ? (
+                  <Button kind="tertiary" size="small" onClick={() => { setStatusFilter(selected ? null : status); setTab('agreements'); }} aria-pressed={selected}>
+                    {selected ? 'Clear filter' : `Show ${status.toLowerCase()}`}
+                  </Button>
+                ) : null}
+              </Stack>
+            </Card.Body>
+          </Card>
+        );
+      })}
+    </Grid>
+  );
+
+  const visibleAgreements = agreements.filter(item => !statusFilter || item.status === statusFilter);
+  const agreementColumns: DataTableColumn<OrganizationAgreement>[] = [
+    { key: 'name', header: 'Agreement', cell: row => <Text size="sm" weight="medium">{row.name}</Text> },
+    { key: 'type', header: 'Type', cell: row => <Text size="sm">{row.type}</Text> },
+    { key: 'counterparty', header: organization.side === 'Internal' ? 'Employee' : 'Contact', cell: row => <Text size="sm">{row.counterparty}</Text> },
+    { key: 'status', header: 'Status', cell: row => <Badge kind={ORG_STATUS_KIND[row.status]} text={row.status} /> },
+    { key: 'date', header: 'Key date', cell: row => <Text size="sm">{row.date}</Text> },
+  ];
+
+  const obligationRows = agreements.filter(item => item.status !== 'Active').map(item => ({
+    ...item,
+    obligation: item.status === 'Expiring' ? 'Decide on renewal or termination' : item.status === 'Renewing' ? 'Confirm renewal terms' : 'Prepare for the start date',
+  }));
+  const obligationColumns: DataTableColumn<(typeof obligationRows)[number]>[] = [
+    { key: 'obligation', header: 'Obligation', cell: row => <Text size="sm" weight="medium">{row.obligation}</Text> },
+    { key: 'name', header: 'Agreement', cell: row => <Text size="sm">{row.name}</Text> },
+    { key: 'status', header: 'Status', cell: row => <Badge kind={ORG_STATUS_KIND[row.status]} text={row.status} /> },
+    { key: 'date', header: 'Due', cell: row => <Text size="sm">{row.date}</Text> },
+  ];
+
+  const details: [string, string][] = [
+    ['Organization name', organization.name], ['Type', organization.side === 'Internal' ? 'Internal organization' : 'Organization'], ['Role', organization.role],
+    ['Location', organization.location], ['Active agreements', String(organization.activeAgreements)], ['Total agreements', String(organization.totalAgreements)],
+  ];
+
+  const contactColumns: DataTableColumn<Person>[] = [
+    { key: 'name', header: 'Name', cell: row => <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}><Avatar size="small" initials={initialsOf(row.name)} /><Text size="sm" weight="medium">{row.name}</Text></Inline> },
+    { key: 'title', header: 'Job title', cell: row => <Text size="sm">{row.title}</Text> },
+    { key: 'email', header: 'Email', cell: row => <Text size="sm">{row.email}</Text> },
+    { key: 'activeAgreements', header: 'Active agreements', cell: row => <Text size="sm">{row.activeAgreements}</Text> },
+  ];
+
+  let body: React.ReactNode;
+  if (tab === 'agreements') {
+    body = (
+      <Stack gap="medium">
+        {statusCards(true)}
+        {statusFilter && <Inline gap="small" align="center"><FilterTag label={`Status: ${statusFilter}`} dismissible onDismiss={() => setStatusFilter(null)} /></Inline>}
+        <DataTable columns={agreementColumns} data={visibleAgreements} getRowKey={row => row.id} stickyHeader emptyMessage="No agreements with this status" />
+        <Text size="xs" color="secondary">Showing {visibleAgreements.length} of {statusFilter ? counts[statusFilter] : organization.activeAgreements + counts.Expiring + counts.Renewing + counts['Taking effect']} agreements.</Text>
+      </Stack>
+    );
+  } else if (tab === 'obligations') {
+    body = <DataTable columns={obligationColumns} data={obligationRows} getRowKey={row => row.id} stickyHeader emptyMessage="No upcoming obligations for this organization" />;
+  } else if (tab === 'people') {
+    body = <DataTable columns={contactColumns} data={contacts} getRowKey={row => row.id} stickyHeader emptyMessage="No people are associated with this organization yet" />;
+  } else if (tab === 'details') {
+    body = (
+      <Card radius="medium"><Card.Body>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--ink-spacing-200)' }}>
+          {details.map(([label, value]) => <Stack key={label} gap="none"><Text size="xs" color="secondary">{label}</Text><Text size="sm" weight="medium">{value}</Text></Stack>)}
+        </div>
+      </Card.Body></Card>
+    );
+  } else {
+    const preview = entityIds.length > 0 ? employees.slice(0, 4) : [];
+    body = (
+      <Stack gap="large">
+        {statusCards(true)}
+        <Card radius="medium"><Card.Header><Text size="md" weight="semibold">People</Text></Card.Header><Card.Body>
+          <Stack gap="small">
+            {entityIds.length > 0 ? preview.map(employee => (
+              <Inline key={employee.id} gap="small" align="center" justify="between" style={{ flexWrap: 'nowrap' }}>
+                <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}><Avatar size="small" initials={initialsOf(employee.name)} /><Text size="sm">{employee.name}</Text><Text size="xs" color="secondary">{employee.workerId}</Text></Inline>
+                <Button kind="tertiary" size="small" onClick={() => onOpenEmployee(employee)} aria-label={`Open file for ${employee.name}, worker ID ${employee.workerId}`}>Open file</Button>
+              </Inline>
+            )) : contacts.length > 0 ? contacts.map(person => <Inline key={person.id} gap="small" align="center"><Avatar size="small" initials={initialsOf(person.name)} /><Text size="sm">{person.name}</Text><Text size="xs" color="secondary">{person.title}</Text></Inline>) : <Text size="sm" color="secondary">No people are associated with this organization yet.</Text>}
+            {peopleCount > 0 && <Button kind="secondary" size="small" onClick={() => setTab('people')}>View all {peopleCount} {peopleCount === 1 ? 'person' : 'people'}</Button>}
+          </Stack>
+        </Card.Body></Card>
+      </Stack>
+    );
+  }
+
+  return <AgreementTableView paddingVariant="default" pageHeader={pageHeader} filterBar={<span />}>{body}</AgreementTableView>;
+}
+
+function OrganizationEmployeesView({ organization, pageHeader, onOpenEmployee }: { organization: Organization; pageHeader: React.ReactNode; onBack: () => void; onOpenEmployee: (employee: EmployeeFile) => void }) {
+  const entityIds = getOrganizationEntityIds(organization.name);
+  const scopedEntities = LEGAL_ENTITIES.filter(entity => entityIds.includes(entity.id));
+  const [search, setSearch] = useState('');
+  const [region, setRegion] = useState<'All regions' | PeopleRegion>('All regions');
+  const [entityId, setEntityId] = useState('all');
+  const [status, setStatus] = useState<EmployeeStatusFilter>('All statuses');
+  const [sort, setSort] = useState<{ column?: string; direction: 'ascending' | 'descending' | null }>({ direction: null });
+
+  const scoped = EMPLOYEE_FILES_DATA.filter(employee => entityIds.includes(employee.entityId));
+  const q = search.trim().toLowerCase();
+  const rows = scoped
+    .filter(employee => {
+      const entity = LEGAL_ENTITIES.find(item => item.id === employee.entityId)!;
+      return (region === 'All regions' || entity.region === region)
+        && (entityId === 'all' || employee.entityId === entityId)
+        && (status === 'All statuses' || employee.status === status)
+        && (!q || `${employee.name} ${employee.workerId} ${employee.email}`.toLowerCase().includes(q));
+    })
+    .sort((a, b) => {
+      if (!sort.direction || !sort.column) return a.name.localeCompare(b.name) || a.workerId.localeCompare(b.workerId);
+      const key = sort.column as 'name' | 'workerId';
+      const result = String(a[key]).localeCompare(String(b[key]));
+      return sort.direction === 'ascending' ? result : -result;
+    });
+  const filtersActive = region !== 'All regions' || entityId !== 'all' || status !== 'All statuses' || q !== '';
+  const clearAll = () => { setSearch(''); setRegion('All regions'); setEntityId('all'); setStatus('All statuses'); };
+
+  const columns: DataTableColumn<EmployeeFile>[] = [
+    {
+      key: 'name', header: 'Employee', sortable: true, width: '24%',
+      cell: row => (
+        <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
+          <Avatar size="small" initials={initialsOf(row.name)} />
+          <Stack gap="none">
+            <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
+              <Button kind="tertiary" size="small" onClick={() => onOpenEmployee(row)} aria-label={`Open file for ${row.name}, worker ID ${row.workerId}, ${row.location}`}>{row.name}</Button>
+              {isDuplicateEmployeeName(row.name) && <Badge kind="emphasis" text="Same name" />}
+            </Inline>
+            <Text size="xs" color="secondary">{row.workerId}</Text>
+          </Stack>
+        </Inline>
+      ),
+    },
+    { key: 'entity', header: 'Legal entity', cell: row => <Text size="sm">{LEGAL_ENTITIES.find(item => item.id === row.entityId)?.name}</Text> },
+    { key: 'employmentType', header: 'Employment type', cell: row => <Text size="sm">{row.employmentType}</Text> },
+    { key: 'status', header: 'Status', cell: row => <Badge kind={EMPLOYEE_STATUS_KIND[row.status]} text={row.status === 'Terminated' ? 'Ex-employee' : row.status} /> },
+    { key: 'location', header: 'Location', cell: row => <Text size="sm">{row.location}</Text> },
+    { key: 'email', header: 'Work email', cell: row => <Text size="sm">{row.email}</Text> },
+  ];
+
+  const menu = (label: string, value: string, options: { value: string; label: string }[], onChange: (value: string) => void) => (
+    <Dropdown items={options.map(option => ({ label: option.label, onClick: () => onChange(option.value) }))}>
+      <Button kind="secondary" size="small" menuTrigger>{label}: {options.find(option => option.value === value)?.label}</Button>
+    </Dropdown>
+  );
+
+  return (
+    <AgreementTableView
+      paddingVariant="default"
+      pageHeader={pageHeader}
+      filterBar={
+        <FilterBar
+          search={{ value: search, onChange: setSearch, placeholder: 'Search by name, worker ID or email...' }}
+          filters={
+            <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
+              {menu('Region', region, [{ value: 'All regions', label: 'All regions' }, ...PEOPLE_REGIONS.map(item => ({ value: item, label: item }))], value => setRegion(value as 'All regions' | PeopleRegion))}
+              {scopedEntities.length > 1 && menu('Entity', entityId, [{ value: 'all', label: 'All entities' }, ...scopedEntities.map(item => ({ value: item.id, label: item.name }))], setEntityId)}
+              {menu('Status', status, [{ value: 'All statuses', label: 'All statuses' }, { value: 'Active', label: 'Active' }, { value: 'Terminated', label: 'Ex-employee' }], value => setStatus(value as EmployeeStatusFilter))}
+              {filtersActive && <Button kind="tertiary" size="small" onClick={clearAll}>Clear all</Button>}
+            </Inline>
+          }
+        />
+      }
+    >
+      <DataTable
+        columns={columns}
+        data={rows}
+        getRowKey={row => row.id}
+        sortColumn={sort.column}
+        sortDirection={sort.direction}
+        onSortChange={(column: string, direction: 'ascending' | 'descending' | null) => setSort({ column, direction })}
+        emptyMessage={
+          <Stack gap="small" align="center">
+            <Text>{scoped.length === 0 ? `No employee files are on record for ${organization.name} yet` : 'No employees match your search or filters'}</Text>
+            {filtersActive && <Button kind="secondary" size="small" onClick={clearAll}>Clear search and filters</Button>}
+          </Stack>
+        }
+      />
+    </AgreementTableView>
+  );
+}
+
+function PartiesPageContent({ view, onAskIris, initialOrganizationId, onOpenEmployee }: PartiesPageProps) {
   const { toast } = useToast();
+  const [openOrganizationId, setOpenOrganizationId] = useState<string | null>(initialOrganizationId ?? null);
   const { organizations: allOrganizations, people: allPeople } = useSyncExternalStore(subscribeParties, getPartiesState);
   const simulateFailure = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('merge') === 'fail';
   const mergeAttempts = useRef(0);
@@ -1008,6 +1320,11 @@ function PartiesPageContent({ view, onAskIris }: { view: PartiesView; onAskIris:
     pagination: { page: 1, pageSize: 25 as const, totalItems: rowCount, onPageChange: () => {}, onPageSizeChange: () => {}, showInfo: true },
   };
 
+  const openOrganization = isOrganizations ? allOrganizations.find(org => org.id === openOrganizationId) : undefined;
+  if (openOrganization && onOpenEmployee) {
+    return <OrganizationDetailView organization={openOrganization} onBack={() => setOpenOrganizationId(null)} onOpenEmployee={employee => onOpenEmployee(employee, openOrganization)} />;
+  }
+
   return (
     <AgreementTableView
       paddingVariant="default"
@@ -1056,7 +1373,7 @@ function PartiesPageContent({ view, onAskIris }: { view: PartiesView; onAskIris:
           {isOrganizations ? 'Organizations appear here once they are part of an agreement.' : 'People appear here once they are added as a recipient on an agreement.'}
         </EmptyState>
       ) : isOrganizations ? (
-        <DataTable {...tableProps} columns={organizationColumns} data={organizations} getRowKey={(row) => row.id} />
+        <DataTable {...tableProps} columns={getOrganizationColumns(org => setOpenOrganizationId(org.id))} data={organizations} getRowKey={(row) => row.id} />
       ) : (
         <DataTable {...tableProps} columns={personColumns} data={people} getRowKey={(row) => row.id} />
       )}
@@ -4361,40 +4678,46 @@ interface EmployeeFile {
   workerId: string;
   email: string;
   entityId: string;
+  employmentType: string;
+  location: string;
   status: EmployeeStatus;
   files: number;
   updated: string;
 }
 
-const PEOPLE_REGIONS: PeopleRegion[] = ['Americas', 'EMEA', 'APAC'];
+const PEOPLE_REGIONS: PeopleRegion[] = ['Americas', 'EMEA'];
 
 const LEGAL_ENTITIES: LegalEntity[] = [
-  { id: 'ent-us', name: 'Docusign, Inc.', region: 'Americas', country: 'United States' },
-  { id: 'ent-ca', name: 'Docusign Canada ULC', region: 'Americas', country: 'Canada' },
-  { id: 'ent-uk', name: 'Docusign UK Ltd', region: 'EMEA', country: 'United Kingdom' },
-  { id: 'ent-de', name: 'Docusign Germany GmbH', region: 'EMEA', country: 'Germany' },
-  { id: 'ent-fr', name: 'Docusign France SAS', region: 'EMEA', country: 'France' },
-  { id: 'ent-jp', name: 'Docusign Japan K.K.', region: 'APAC', country: 'Japan' },
-  { id: 'ent-au', name: 'Docusign Australia Pty Ltd', region: 'APAC', country: 'Australia' },
+  { id: 'ent-fontara', name: 'Fontara', region: 'Americas', country: 'United States' },
+  { id: 'ent-retail', name: 'Fontara Retail', region: 'Americas', country: 'United States' },
+  { id: 'ent-emea', name: 'Fontara – EMEA', region: 'EMEA', country: 'Europe' },
 ];
 
+/** Organization name (as listed under Parties) mapped to the legal entities whose employees it contains. */
+function getOrganizationEntityIds(organizationName: string): string[] {
+  if (organizationName === 'Fontara') return LEGAL_ENTITIES.map(entity => entity.id);
+  const entity = LEGAL_ENTITIES.find(item => item.name === organizationName);
+  return entity ? [entity.id] : [];
+}
+
+function isDuplicateEmployeeName(name: string): boolean {
+  return EMPLOYEE_FILES_DATA.filter(employee => employee.name === name).length > 1;
+}
+
 const EMPLOYEE_FILES_DATA: EmployeeFile[] = [
-  { id: 'emp-1', name: 'Amara Okafor', workerId: 'W-100482', email: 'amara.okafor@protolab.com', entityId: 'ent-us', status: 'Active', files: 14, updated: 'Oct 22, 2026' },
-  { id: 'emp-2', name: 'Daniel Brooks', workerId: 'W-100517', email: 'daniel.brooks@protolab.com', entityId: 'ent-us', status: 'On leave', files: 9, updated: 'Oct 19, 2026' },
-  { id: 'emp-3', name: 'Priya Raman', workerId: 'W-100634', email: 'priya.raman@protolab.com', entityId: 'ent-ca', status: 'Active', files: 11, updated: 'Oct 21, 2026' },
-  { id: 'emp-4', name: 'Hannah Whitfield', workerId: 'W-201207', email: 'hannah.whitfield@protolab.co.uk', entityId: 'ent-uk', status: 'Active', files: 16, updated: 'Oct 20, 2026' },
-  { id: 'emp-5', name: 'Oliver Grant', workerId: 'W-201244', email: 'oliver.grant@protolab.co.uk', entityId: 'ent-uk', status: 'Pre-hire', files: 3, updated: 'Oct 18, 2026' },
-  { id: 'emp-6', name: 'Lena Fischer', workerId: 'W-201390', email: 'lena.fischer@protolab.de', entityId: 'ent-de', status: 'Active', files: 12, updated: 'Oct 15, 2026' },
-  { id: 'emp-7', name: 'Matthias Keller', workerId: 'W-201411', email: 'matthias.keller@protolab.de', entityId: 'ent-de', status: 'Terminated', files: 21, updated: 'Sep 30, 2026' },
-  { id: 'emp-8', name: 'Camille Laurent', workerId: 'W-201502', email: 'camille.laurent@protolab.fr', entityId: 'ent-fr', status: 'Active', files: 10, updated: 'Oct 17, 2026' },
-  { id: 'emp-9', name: 'Haruto Sato', workerId: 'W-300118', email: 'haruto.sato@protolab.jp', entityId: 'ent-jp', status: 'Active', files: 13, updated: 'Oct 22, 2026' },
-  { id: 'emp-10', name: 'Mei Tanaka', workerId: 'W-300146', email: 'mei.tanaka@protolab.jp', entityId: 'ent-jp', status: 'On leave', files: 8, updated: 'Oct 12, 2026' },
-  { id: 'emp-11', name: 'Jack Mitchell', workerId: 'W-300271', email: 'jack.mitchell@protolab.com.au', entityId: 'ent-au', status: 'Active', files: 15, updated: 'Oct 21, 2026' },
-  { id: 'emp-12', name: 'Sofia Alvarez', workerId: 'W-100702', email: 'sofia.alvarez@protolab.com', entityId: 'ent-us', status: 'Active', files: 7, updated: 'Oct 16, 2026' },
-  { id: 'emp-13', name: 'Daniel Brooks', workerId: 'W-201688', email: 'daniel.brooks@protolab.co.uk', entityId: 'ent-uk', status: 'Active', files: 6, updated: 'Oct 20, 2026' },
-  { id: 'emp-14', name: 'Daniel Brooks', workerId: 'W-300352', email: 'daniel.brooks@protolab.com.au', entityId: 'ent-au', status: 'Terminated', files: 18, updated: 'Aug 29, 2026' },
-  { id: 'emp-15', name: 'Priya Raman', workerId: 'W-201733', email: 'priya.raman@protolab.de', entityId: 'ent-de', status: 'Active', files: 9, updated: 'Oct 14, 2026' },
-  { id: 'emp-16', name: 'Priya Raman', workerId: 'W-300390', email: 'priya.raman@protolab.jp', entityId: 'ent-jp', status: 'Pre-hire', files: 2, updated: 'Oct 18, 2026' },
+  { id: 'emp-1', name: 'Amanda Allen', workerId: '21448', email: 'amanda.allen@fontara.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'Austin, TX', status: 'Active', files: 12, updated: 'Oct 22, 2026' },
+  { id: 'emp-2', name: 'Ajay Mokashi', workerId: '21219', email: 'ajay.mokashi@dsxtr.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'San Francisco, CA', status: 'Active', files: 10, updated: 'Oct 21, 2026' },
+  { id: 'emp-3', name: 'Patricia Rivera', workerId: '21554', email: 'patricia.rivera@dsxtr.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'San Francisco, CA', status: 'Active', files: 9, updated: 'Oct 20, 2026' },
+  { id: 'emp-4', name: 'Blake Hayes', workerId: '2938476', email: 'blake.hayes@fontara.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'San Francisco, CA', status: 'Active', files: 11, updated: 'Oct 19, 2026' },
+  { id: 'emp-5', name: 'Daniel Garcia', workerId: '0948573', email: 'daniel.garcia@fontara.com', entityId: 'ent-retail', employmentType: 'Part-time', location: 'San Francisco, CA', status: 'Active', files: 7, updated: 'Oct 18, 2026' },
+  { id: 'emp-6', name: 'David Lambert', workerId: '3489735', email: 'david.lambert@fontara.com', entityId: 'ent-retail', employmentType: 'Intern', location: 'Seattle, WA', status: 'Active', files: 3, updated: 'Oct 17, 2026' },
+  { id: 'emp-7', name: 'Fiona Apples', workerId: '1908235', email: 'f.apple@orchardfarm.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'San Francisco, CA', status: 'Terminated', files: 21, updated: 'Sep 30, 2026' },
+  { id: 'emp-8', name: 'Fiona Apples', workerId: '1039475', email: 'fiona.apples@fontara.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'San Jose, CA', status: 'Active', files: 13, updated: 'Oct 22, 2026' },
+  { id: 'emp-9', name: 'Harry van Leest', workerId: '983402', email: 'harry.vanleest@fontara.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'Seattle, WA', status: 'Active', files: 8, updated: 'Oct 16, 2026' },
+  { id: 'emp-10', name: 'John Havering', workerId: '2374503', email: 'john.havering@fontara.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'San Francisco, CA', status: 'Active', files: 14, updated: 'Oct 15, 2026' },
+  { id: 'emp-11', name: 'Linda Simon', workerId: '5347802', email: 'linda.simon@fontara.com', entityId: 'ent-fontara', employmentType: 'Fixed term', location: 'Chicago, IL', status: 'Active', files: 6, updated: 'Oct 14, 2026' },
+  { id: 'emp-12', name: 'Mary Wilson', workerId: '2387523', email: 'mary.wilson@fontara.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'Chicago, IL', status: 'Active', files: 10, updated: 'Oct 13, 2026' },
+  { id: 'emp-13', name: 'Michael Berger', workerId: '5093487', email: 'michael.berger@fontara.com', entityId: 'ent-fontara', employmentType: 'Full-time', location: 'San Francisco, CA', status: 'Active', files: 15, updated: 'Oct 12, 2026' },
 ];
 
 type EmployeeDocStatus = 'Completed' | 'Out for signature' | 'Needs review';
@@ -4461,13 +4784,17 @@ function getEmployeeDocRecency(ageDays: number): string {
   return 'Prior years';
 }
 
-function EmployeeFileWorkspace({ employee, onBack, initialDocId }: { employee: EmployeeFile; onBack: () => void; initialDocId?: string | null }) {
+interface EmployeeOrigin { organizationName: string; onOrganizations: () => void; onOrganization: () => void }
+
+function EmployeeFileWorkspace({ employee, onBack, initialDocId, origin }: { employee: EmployeeFile; onBack: () => void; initialDocId?: string | null; origin?: EmployeeOrigin | null }) {
   const entity = LEGAL_ENTITIES.find(item => item.id === employee.entityId)!;
   const docs = useMemo(() => getEmployeeDocs(employee), [employee]);
   const [groupBy, setGroupBy] = useState<'Type' | 'Recency'>('Type');
   const [selectedId, setSelectedId] = useState<string>(() => (initialDocId && docs.some(doc => doc.id === initialDocId) ? initialDocId : null) ?? [...docs].filter(doc => doc.type === EMPLOYEE_DOC_TYPES[0]).sort((a, b) => a.ageDays - b.ageDays)[0]?.id ?? docs[0]?.id ?? '');
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [docQuery, setDocQuery] = useState('');
+  const [fileTab, setFileTab] = useState<'documents' | 'details' | 'clauses'>('documents');
+  const [favorite, setFavorite] = useState(false);
   const initials = employee.name.split(' ').map(part => part[0]).join('').slice(0, 2);
   const completed = docs.filter(doc => doc.status === 'Completed').length;
   const waiting = docs.filter(doc => doc.status === 'Out for signature').length;
@@ -4538,6 +4865,8 @@ function EmployeeFileWorkspace({ employee, onBack, initialDocId }: { employee: E
     { label: 'Legal entity', value: `${entity.name} (${entity.country})` },
     { label: 'Worker ID', value: employee.workerId },
     { label: 'Work email', value: employee.email },
+    { label: 'Employment type', value: employee.employmentType },
+    { label: 'Location', value: employee.location },
   ];
   const summary: { label: string; value: number | string; filter?: string | null }[] = [
     { label: 'Documents', value: docs.length, filter: null },
@@ -4549,11 +4878,21 @@ function EmployeeFileWorkspace({ employee, onBack, initialDocId }: { employee: E
 
   return (
     <Stack gap="medium">
-      <Inline gap="small" align="center">
-        <Button kind="tertiary" size="small" onClick={onBack}>Employee Files</Button>
-        <Icon name="chevron-right" size={16} />
-        <Text size="sm" weight="medium">{employee.name}</Text>
-      </Inline>
+      <nav aria-label="Breadcrumb">
+        <Inline gap="small" align="center">
+          {origin ? (
+            <>
+              <Button kind="tertiary" size="small" onClick={origin.onOrganizations}>Organizations</Button>
+              <Icon name="chevron-right" size={16} />
+              <Button kind="tertiary" size="small" onClick={origin.onOrganization}>{origin.organizationName}</Button>
+            </>
+          ) : (
+            <Button kind="tertiary" size="small" onClick={onBack}>People</Button>
+          )}
+          <Icon name="chevron-right" size={16} />
+          <Text size="sm" weight="medium">{employee.name}</Text>
+        </Inline>
+      </nav>
 
       <Card radius="medium">
         <Card.Body>
@@ -4564,10 +4903,22 @@ function EmployeeFileWorkspace({ employee, onBack, initialDocId }: { employee: E
                 <Inline gap="small" align="center" style={{ flexWrap: 'wrap' }}>
                   <Heading level={2}>{employee.name}</Heading>
                   <Badge kind={EMPLOYEE_STATUS_KIND[employee.status]} text={employee.status} />
+                  <AIBadge infoContent={false}>AI-Assisted</AIBadge>
                 </Inline>
                 <Text size="sm" color="secondary">Employee file · {docs.length} documents across {groups.length} {groupBy === 'Type' ? 'types' : 'periods'}</Text>
               </Stack>
-              <Button kind="secondary" size="small">Share file</Button>
+              <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
+                <IconButton icon={favorite ? 'star-filled' : 'star'} variant="tertiary" aria-label={favorite ? `Remove ${employee.name} from favorites` : `Add ${employee.name} to favorites`} aria-pressed={favorite} onClick={() => setFavorite(value => !value)} />
+                <Dropdown
+                  items={[
+                    { label: 'Edit details' },
+                    { label: 'Upload' },
+                    { label: 'Share file' },
+                  ]}
+                >
+                  <Button kind="secondary" size="small" menuTrigger>File actions</Button>
+                </Dropdown>
+              </Inline>
             </Inline>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'var(--ink-spacing-200)' }}>
               {identity.map(item => (
@@ -4581,8 +4932,27 @@ function EmployeeFileWorkspace({ employee, onBack, initialDocId }: { employee: E
         </Card.Body>
       </Card>
 
-      <Text size="sm" weight="semibold">Document status</Text>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 'var(--ink-spacing-150)', marginTop: 'calc(var(--ink-spacing-100) * -1)' }} role="group" aria-label="Document summary">
+      <Tabs
+        aria-label={`${employee.name} file sections`}
+        value={fileTab}
+        onChange={id => setFileTab(id as 'documents' | 'details' | 'clauses')}
+        tabs={[{ id: 'documents', label: 'Documents' }, { id: 'details', label: 'Details' }, { id: 'clauses', label: 'Clauses' }]}
+      />
+
+      {fileTab === 'details' && <EmployeeDetailsPanel employee={employee} entity={entity} />}
+      {fileTab === 'clauses' && (
+        <Card radius="medium">
+          <Card.Body>
+            <Stack gap="small">
+              <Text size="md" weight="semibold">Clauses</Text>
+              <Text size="sm" color="secondary">Clauses found in {employee.name.split(' ')[0]}&apos;s signed agreements will appear here once extraction finishes.</Text>
+            </Stack>
+          </Card.Body>
+        </Card>
+      )}
+
+      {fileTab === 'documents' && <Text size="sm" weight="semibold">Document status</Text>}
+      {fileTab === 'documents' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 'var(--ink-spacing-150)', marginTop: 'calc(var(--ink-spacing-100) * -1)' }} role="group" aria-label="Document summary">
         {summary.map(item => {
           const card = (
             <Card radius="medium">
@@ -4612,9 +4982,9 @@ function EmployeeFileWorkspace({ employee, onBack, initialDocId }: { employee: E
             </button>
           );
         })}
-      </div>
+      </div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 'var(--ink-spacing-200)', alignItems: 'start' }}>
+      {fileTab === 'documents' && <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 'var(--ink-spacing-200)', alignItems: 'start' }}>
         <Stack gap="small">
           <Inline gap="small" align="center" justify="between">
             <Text size="md" weight="semibold">Documents</Text>
@@ -4720,8 +5090,104 @@ function EmployeeFileWorkspace({ employee, onBack, initialDocId }: { employee: E
             </Card.Body>
           </Card>
         </aside>
-      </div>
+      </div>}
     </Stack>
+  );
+}
+
+function EmployeeDetailsPanel({ employee, entity }: { employee: EmployeeFile; entity: { name: string } }) {
+  const seed = employee.workerId.replace(/\D/g, '');
+  const slug = employee.name.toLowerCase().replace(/[^a-z ]/g, '').trim().replace(/\s+/g, '.');
+  const verifications = [
+    { label: 'Clear', done: true },
+    { label: 'I-9 Employment Verification', done: employee.status !== 'Pre-hire' },
+  ];
+  const sources = [
+    { name: 'Greenhouse', initial: 'G', background: 'var(--ink-green-70, #068146)' },
+    { name: 'Workday', initial: 'W', background: 'var(--ink-cobalt-90, #4c00fb)' },
+  ];
+  const fieldGroups = [
+    {
+      id: 'contact', title: 'Contact information',
+      fields: [
+        { label: 'Phone', value: `408-456-${seed.slice(-4).padStart(4, '0')}` },
+        { label: 'Work email', value: employee.email },
+        { label: 'Personal email', value: `${slug}@gmail.com` },
+        { label: 'Location', value: employee.location },
+      ] as { label: string; value: string; source?: string }[],
+    },
+    {
+      id: 'employee', title: 'Employee details',
+      fields: [
+        { label: 'Applicant ID', value: `65${seed.slice(-3).padStart(3, '0')}`, source: 'Greenhouse' },
+        { label: 'Employee ID', value: employee.workerId, source: 'Workday' },
+        { label: 'Employment type', value: employee.employmentType },
+        { label: 'Status', value: employee.status },
+        { label: 'Legal entity', value: entity.name, source: 'Workday' },
+        { label: 'Files on record', value: String(employee.files) },
+        { label: 'Worker ID', value: employee.workerId },
+      ] as { label: string; value: string; source?: string }[],
+    },
+  ];
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: 'var(--ink-spacing-300)', alignItems: 'start' }}>
+      <Stack gap="large">
+        <Stack gap="none" style={{ gap: 'var(--ink-spacing-25)' }}>
+          <Text size="xs" weight="semibold">Name</Text>
+          <Text size="md">{employee.name}</Text>
+        </Stack>
+        <Stack gap="small">
+          <Text size="xs" weight="semibold">Verifications</Text>
+          {verifications.map(item => (
+            <Inline key={item.label} gap="small" align="center" justify="between" style={{ flexWrap: 'nowrap' }}>
+              <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
+                <Icon name={item.done ? 'check-circle' : 'clock'} size={20} color={item.done ? 'var(--ink-green-70, #068146)' : undefined} />
+                <Text size="sm">{item.label}</Text>
+              </Inline>
+              <Link size="small" href="#" onClick={event => event.preventDefault()}>View verifications</Link>
+            </Inline>
+          ))}
+        </Stack>
+        <Stack gap="small">
+          <Text size="xs" weight="semibold">Data sources</Text>
+          {sources.map(source => (
+            <Card key={source.name} radius="medium">
+              <Card.Body>
+                <Inline gap="small" align="center" justify="between" style={{ flexWrap: 'nowrap' }}>
+                  <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
+                    <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 'var(--ink-radius-50, 4px)', background: source.background, color: 'var(--ink-white, #fff)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: 14 }}>{source.initial}</span>
+                    <Text size="sm" weight="medium">{source.name}</Text>
+                  </Inline>
+                  <Text size="xs" color="secondary">(Synced 2 hours ago)</Text>
+                </Inline>
+              </Card.Body>
+            </Card>
+          ))}
+        </Stack>
+      </Stack>
+
+      <Accordion
+        defaultOpenItems={fieldGroups.map(group => group.id)}
+        items={fieldGroups.map(group => ({
+          id: group.id,
+          title: group.title,
+          subtitle: String(group.fields.length),
+          content: (
+            <Stack gap="medium">
+              {group.fields.map(field => (
+                <Inline key={field.label} gap="medium" align="end" justify="between" style={{ flexWrap: 'nowrap' }}>
+                  <Stack gap="none" style={{ gap: 'var(--ink-spacing-25)' }}>
+                    <Text size="xs" weight="semibold">{field.label}</Text>
+                    <Text size="md">{field.value}</Text>
+                  </Stack>
+                  {field.source && <Text size="xs" color="secondary">Source: <Link size="small" href="#" onClick={event => event.preventDefault()}>{field.source}</Link></Text>}
+                </Inline>
+              ))}
+            </Stack>
+          ),
+        }))}
+      />
+    </div>
   );
 }
 
@@ -4881,15 +5347,98 @@ function getPeopleSidebar(scope: string, onScopeChange: (scope: string) => void)
   };
 }
 
-function PeoplePage({ scope, onScopeChange, search, onSearchChange }: {
+function DuplicateIdentityReview({ records, onClose, onKeepSeparate, onMerge }: {
+  records: EmployeeFile[];
+  onClose: () => void;
+  onKeepSeparate: () => void;
+  onMerge: (primaryId: string) => void;
+}) {
+  const [primaryId, setPrimaryId] = useState(() => (records.find(record => record.status === 'Active') ?? records[0]).id);
+  const [confirmed, setConfirmed] = useState(false);
+  const fields: { key: string; label: string; read: (record: EmployeeFile) => string }[] = [
+    { key: 'workerId', label: 'Employee ID', read: record => record.workerId },
+    { key: 'email', label: 'Work email', read: record => record.email },
+    { key: 'status', label: 'Employment status', read: record => record.status === 'Terminated' ? 'Ex-employee' : record.status },
+    { key: 'location', label: 'Location', read: record => record.location },
+    { key: 'entity', label: 'Legal entity', read: record => LEGAL_ENTITIES.find(item => item.id === record.entityId)?.name ?? '' },
+    { key: 'files', label: 'Agreement files', read: record => String(record.files) },
+  ];
+  const differs = (read: (record: EmployeeFile) => string) => new Set(records.map(read)).size > 1;
+  return (
+    <Modal
+      open
+      size="large"
+      title={`Review duplicate records: ${records[0].name}`}
+      onClose={onClose}
+      footer={
+        <Inline justify="end" gap="small">
+          <Button kind="tertiary" onClick={onClose}>Cancel</Button>
+          <Button kind="secondary" onClick={onKeepSeparate}>Keep as separate people</Button>
+          <Button kind="primary" disabled={!confirmed} onClick={() => onMerge(primaryId)}>Merge records</Button>
+        </Inline>
+      }
+    >
+      <Stack gap="medium">
+        <Banner kind="warning" closable={false} lineWrap>
+          Two employee files share the name {records[0].name}. Merging combines their agreements, ID history and personal data into one file and cannot be undone. Only merge if you are sure they are the same person; otherwise keep them separate to avoid exposing one person&apos;s records under another&apos;s identity.
+        </Banner>
+        <div role="table" aria-label="Duplicate record comparison" style={{ display: 'grid', gridTemplateColumns: `160px repeat(${records.length}, minmax(0, 1fr))`, gap: 'var(--ink-spacing-100) var(--ink-spacing-200)', alignItems: 'start' }}>
+          <span />
+          {records.map(record => (
+            <Radio key={record.id} name="duplicate-primary" value={record.id} checked={primaryId === record.id} onChange={() => setPrimaryId(record.id)} label={primaryId === record.id ? 'Primary record' : 'Make primary'} aria-label={`Make ${record.name}, employee ID ${record.workerId}, the primary record`} />
+          ))}
+          {fields.map(field => {
+            const different = differs(field.read);
+            return (
+              <div key={field.key} role="row" style={{ display: 'contents' }}>
+                <Text size="sm" weight="semibold" role="rowheader">{field.label}</Text>
+                {records.map(record => (
+                  <div key={record.id} role="cell">
+                    <Inline gap="small" align="center" style={{ flexWrap: 'wrap' }}>
+                      <Text size="sm" style={{ overflowWrap: 'anywhere' }}>{field.read(record)}</Text>
+                      {different && <Badge kind="warning" text="Differs" />}
+                    </Inline>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+        <Checkbox label="I verified these records belong to the same person" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
+      </Stack>
+    </Modal>
+  );
+}
+
+function PeoplePage({ scope, onScopeChange, search, onSearchChange, initialEmployeeId, origin }: {
   scope: string;
   onScopeChange: (scope: string) => void;
   search: string;
   onSearchChange: (value: string) => void;
+  initialEmployeeId?: string | null;
+  origin?: EmployeeOrigin | null;
 }) {
   const [status, setStatus] = useState<'All statuses' | EmployeeStatus>('All statuses');
-  const [openedEmployee, setOpenedEmployee] = useState<EmployeeFile | null>(null);
+  const [openedEmployee, setOpenedEmployee] = useState<EmployeeFile | null>(() => EMPLOYEE_FILES_DATA.find(item => item.id === initialEmployeeId) ?? null);
   const [openedDocId, setOpenedDocId] = useState<string | null>(null);
+  const [employmentType, setEmploymentType] = useState('All types');
+  const [locationFilter, setLocationFilter] = useState('All locations');
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [duplicateNotice, setDuplicateNotice] = useState<string | null>(null);
+  const [, setVersion] = useState(0);
+  const duplicateRecords = EMPLOYEE_FILES_DATA.filter(employee => isDuplicateEmployeeName(employee.name) && employee.name === 'Fiona Apples');
+  const employmentTypes = [...new Set(EMPLOYEE_FILES_DATA.map(employee => employee.employmentType))].sort();
+  const locations = [...new Set(EMPLOYEE_FILES_DATA.map(employee => employee.location))].sort();
+
+  const mergeDuplicates = (primaryId: string) => {
+    const primary = duplicateRecords.find(record => record.id === primaryId)!;
+    const removed = duplicateRecords.filter(record => record.id !== primaryId);
+    primary.files += removed.reduce((sum, record) => sum + record.files, 0);
+    removed.forEach(record => EMPLOYEE_FILES_DATA.splice(EMPLOYEE_FILES_DATA.indexOf(record), 1));
+    setReviewOpen(false);
+    setDuplicateNotice(`Merged ${removed.length + 1} records into one file for ${primary.name} (employee ID ${primary.workerId}).`);
+    setVersion(value => value + 1);
+  };
 
   const docMatches = useMemo<EmployeeDocMatch[]>(() => {
     const query = search.trim().toLowerCase();
@@ -4912,9 +5461,11 @@ function PeoplePage({ scope, onScopeChange, search, onSearchChange }: {
       const inScope = scope === PEOPLE_ALL_SCOPE || scope === entity.region || scope === entity.id;
       const matchesStatus = status === 'All statuses' || employee.status === status;
       const matchesSearch = !query || `${employee.name} ${employee.workerId} ${employee.email}`.toLowerCase().includes(query);
-      return inScope && matchesStatus && matchesSearch;
+      const matchesType = employmentType === 'All types' || employee.employmentType === employmentType;
+      const matchesLocation = locationFilter === 'All locations' || employee.location === locationFilter;
+      return inScope && matchesStatus && matchesSearch && matchesType && matchesLocation;
     });
-  }, [scope, search, status]);
+  }, [scope, search, status, employmentType, locationFilter, duplicateNotice]);
 
   const scopeEntity = LEGAL_ENTITIES.find(item => item.id === scope);
   const scopeTrail = scope === PEOPLE_ALL_SCOPE ? ['All regions'] : scopeEntity ? [scopeEntity.region, scopeEntity.name] : [scope];
@@ -4934,12 +5485,17 @@ function PeoplePage({ scope, onScopeChange, search, onSearchChange }: {
         <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
           <Icon name="folder" size={20} color="var(--ink-cobalt-90)" />
           <Stack gap="none" style={{ gap: 'var(--ink-spacing-25)', minWidth: 0 }}>
-            <Button kind="tertiary" size="small" onClick={() => setOpenedEmployee(row)} aria-label={`Open file for ${row.name}, worker ID ${row.workerId}`}>{row.name}</Button>
+            <Inline gap="small" align="center" style={{ flexWrap: 'nowrap' }}>
+              <Button kind="tertiary" size="small" onClick={() => setOpenedEmployee(row)} aria-label={`Open file for ${row.name}, worker ID ${row.workerId}, ${row.location}`}>{row.name}</Button>
+              {isDuplicateEmployeeName(row.name) && <Badge kind="emphasis" text="Same name" />}
+            </Inline>
             <Text size="xs" color="secondary">{row.workerId}</Text>
           </Stack>
         </Inline>
       ),
     },
+    { key: 'employmentType', header: 'Employment type', cell: row => <Text size="sm">{row.employmentType}</Text> },
+    { key: 'location', header: 'Location', cell: row => <Text size="sm">{row.location}</Text> },
     {
       key: 'entity',
       header: 'Legal entity',
@@ -4956,13 +5512,12 @@ function PeoplePage({ scope, onScopeChange, search, onSearchChange }: {
     { key: 'status', header: 'Employment status', width: '16%', cell: row => <Badge kind={EMPLOYEE_STATUS_KIND[row.status]} text={row.status} /> },
     { key: 'email', header: 'Work email', cell: row => <Text size="sm">{row.email}</Text> },
     { key: 'files', header: 'Files', width: '8%', sortable: true, cell: row => <Text size="sm">{row.files}</Text> },
-    { key: 'updated', header: 'Last updated', width: '14%', sortable: true, cell: row => <Text size="sm">{row.updated}</Text> },
   ];
 
   if (openedEmployee) {
     return (
       <AgreementTableView pageHeader={<PageHeader title="Employee Files" />} filterBar={<span />}>
-        <EmployeeFileWorkspace key={`${openedEmployee.id}-${openedDocId ?? ''}`} employee={openedEmployee} initialDocId={openedDocId} onBack={() => { setOpenedEmployee(null); setOpenedDocId(null); }} />
+        <EmployeeFileWorkspace key={`${openedEmployee.id}-${openedDocId ?? ''}`} employee={openedEmployee} initialDocId={openedDocId} origin={origin} onBack={() => { setOpenedEmployee(null); setOpenedDocId(null); }} />
       </AgreementTableView>
     );
   }
@@ -4985,7 +5540,13 @@ function PeoplePage({ scope, onScopeChange, search, onSearchChange }: {
               <Dropdown items={(['All statuses', 'Active', 'On leave', 'Pre-hire', 'Terminated'] as const).map(value => ({ label: value, selected: value === status, onClick: () => setStatus(value) }))}>
                 <Button kind="secondary" size="small" menuTrigger>{status === 'All statuses' ? 'Employment status' : status}</Button>
               </Dropdown>
-              <Button kind="tertiary" size="small" onClick={() => { onSearchChange(''); setStatus('All statuses'); onScopeChange(PEOPLE_ALL_SCOPE); }}>Clear all</Button>
+              <Dropdown items={['All types', ...employmentTypes].map(value => ({ label: value, selected: value === employmentType, onClick: () => setEmploymentType(value) }))}>
+                <Button kind="secondary" size="small" menuTrigger>{employmentType === 'All types' ? 'Employment type' : employmentType}</Button>
+              </Dropdown>
+              <Dropdown items={['All locations', ...locations].map(value => ({ label: value, selected: value === locationFilter, onClick: () => setLocationFilter(value) }))}>
+                <Button kind="secondary" size="small" menuTrigger>{locationFilter === 'All locations' ? 'Location' : locationFilter}</Button>
+              </Dropdown>
+              <Button kind="tertiary" size="small" onClick={() => { onSearchChange(''); setStatus('All statuses'); setEmploymentType('All types'); setLocationFilter('All locations'); onScopeChange(PEOPLE_ALL_SCOPE); }}>Clear all</Button>
             </Inline>
           }
         />
@@ -5007,6 +5568,20 @@ function PeoplePage({ scope, onScopeChange, search, onSearchChange }: {
         </Stack>
       ) : (
       <Stack gap="small">
+        {duplicateRecords.length > 1 && (
+          <Banner kind="warning" closable={false} lineWrap action={{ label: 'Review duplicates', onClick: () => setReviewOpen(true) }}>
+            {duplicateRecords.length} employee files are named {duplicateRecords[0].name} with different employee IDs. Review them before merging or keeping them separate.
+          </Banner>
+        )}
+        {duplicateNotice && <Banner kind="success" closable lineWrap onClose={() => setDuplicateNotice(null)}>{duplicateNotice}</Banner>}
+        {reviewOpen && duplicateRecords.length > 1 && (
+          <DuplicateIdentityReview
+            records={duplicateRecords}
+            onClose={() => setReviewOpen(false)}
+            onKeepSeparate={() => { setReviewOpen(false); setDuplicateNotice(`Kept the ${duplicateRecords.length} ${duplicateRecords[0].name} records as separate people. They stay flagged so staff compare employee IDs before opening a file.`); }}
+            onMerge={mergeDuplicates}
+          />
+        )}
         <Inline gap="small" align="center" style={{ flexWrap: 'wrap' }}>
           <Icon name="folder-open" size={16} />
           <Text size="sm" weight="medium">{scopeTrail.join(' / ')}</Text>
@@ -5044,6 +5619,8 @@ function PrototypeApp() {
   const [accountSettings, setAccountSettings] = useState<AccountSettings>(DEFAULT_ACCOUNT_SETTINGS);
   const [adminView, setAdminView] = useState<AdminView>(ADMIN_DEFAULT_VIEW);
   const [peopleScope, setPeopleScope] = useState<string>(PEOPLE_ALL_SCOPE);
+  const [orgFlow, setOrgFlow] = useState<{ employeeId: string; organization: Organization } | null>(null);
+  const [returnOrganizationId, setReturnOrganizationId] = useState<string | null>(null);
   const [peopleSearch, setPeopleSearch] = useState('');
   const [sidebarView, setSidebarView] = useState<SidebarView>('completed');
   const [templatesSidebarView, setTemplatesSidebarView] = useState<TemplatesSidebarView>('my-templates');
@@ -5370,7 +5947,7 @@ function PrototypeApp() {
         id: 'people-files',
         hasDivider: true,
         items: [
-          { id: 'people', label: 'People', icon: 'people' as const, onClick: () => { setPeopleScope(PEOPLE_ALL_SCOPE); setSidebarView('people'); } },
+          { id: 'people', label: 'People', icon: 'people' as const, onClick: () => { setOrgFlow(null); setPeopleScope(PEOPLE_ALL_SCOPE); setSidebarView('people'); } },
           ...(sidebarView === 'people' ? PEOPLE_REGIONS.flatMap(region => [
             { id: region, label: region, icon: 'folder' as const, nested: true, onClick: () => setPeopleScope(region) },
             ...LEGAL_ENTITIES.filter(entity => entity.region === region).map(entity => ({
@@ -5384,7 +5961,7 @@ function PrototypeApp() {
         hasDivider: true,
         items: [
           { id: 'parties', label: 'Parties', icon: 'building-person' as const, onClick: () => setSidebarView('parties-organizations') },
-          { id: 'parties-organizations', label: 'Organizations', nested: true, onClick: () => setSidebarView('parties-organizations') },
+          { id: 'parties-organizations', label: 'Organizations', nested: true, onClick: () => { setReturnOrganizationId(null); setOrgFlow(null); setSidebarView('parties-organizations'); } },
           { id: 'parties-people', label: 'People', nested: true, onClick: () => setSidebarView('parties-people') },
           { id: 'requests', label: 'Requests', icon: 'ticket' as const, onClick: () => setSidebarView('requests') },
           { id: 'signatories', label: 'Signatories', icon: 'person-circle' as const },
@@ -5581,7 +6158,9 @@ function PrototypeApp() {
 
   /* ── Agreements content ── */
   const agreementsContent = isPartiesView ? (
-    <PartiesPage key={sidebarView} view={sidebarView === 'parties-people' ? 'people' : 'organizations'} onAskIris={openIris} />
+    <PartiesPage key={sidebarView} view={sidebarView === 'parties-people' ? 'people' : 'organizations'} onAskIris={openIris}
+      initialOrganizationId={returnOrganizationId}
+      onOpenEmployee={(employee, organization) => { setOrgFlow({ employeeId: employee.id, organization }); setPeopleScope(PEOPLE_ALL_SCOPE); setSidebarView('people'); }} />
   ) : (
     <AgreementTableView
       paddingVariant={isEnvelopeListView ? 'compact' : 'default'}
@@ -5755,7 +6334,16 @@ function PrototypeApp() {
       onBegin={(kind, files = []) => setHomeCreation({ kind, files })}
     />,
     agreements: sidebarView === 'people'
-      ? <PeoplePage scope={peopleScope} onScopeChange={setPeopleScope} search={peopleSearch} onSearchChange={setPeopleSearch} />
+      ? <PeoplePage
+            key={orgFlow?.employeeId ?? 'people'}
+            scope={peopleScope} onScopeChange={setPeopleScope} search={peopleSearch} onSearchChange={setPeopleSearch}
+            initialEmployeeId={orgFlow?.employeeId}
+            origin={orgFlow ? {
+              organizationName: orgFlow.organization.name,
+              onOrganizations: () => { setOrgFlow(null); setReturnOrganizationId(null); setSidebarView('parties-organizations'); },
+              onOrganization: () => { setReturnOrganizationId(orgFlow.organization.id); setOrgFlow(null); setSidebarView('parties-organizations'); },
+            } : null}
+          />
       : agreementsContent,
     templates: templatesContent,
     automations: <AutomationsPage workflows={workflows} onChange={setWorkflows} view={automationView} onNavigate={setAutomationView} />,
